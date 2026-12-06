@@ -75,7 +75,7 @@ jobs:
         working-directory: apps/electron
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --win --x64 --publish always
+        run: npx electron-builder --win --x64 --publish ${{ github.ref == 'refs/heads/20004-edition' && 'always' || 'never' }}
 
       - name: Collect artifacts
         shell: pwsh
