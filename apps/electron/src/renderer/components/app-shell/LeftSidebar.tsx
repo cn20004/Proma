@@ -652,6 +652,7 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
   const [creatingProject, setCreatingProject] = React.useState(false)
   const [newProjectName, setNewProjectName] = React.useState('')
   const [projectSearch, setProjectSearch] = React.useState('')
+  const [projectColorFilter, setProjectColorFilter] = React.useState('')
   const [favoritesCollapsed, setFavoritesCollapsed] = React.useState(false)
   const newProjectInputRef = React.useRef<HTMLInputElement>(null)
   const [relativeTimeNow, setRelativeTimeNow] = React.useState(() => Date.now())
@@ -3034,15 +3035,16 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
     rows.push({
       id: 'agent-project-search',
       estimateSize: 36,
-      content: <div className="px-3 py-1"><input type="search" aria-label="搜索项目"
+      content: <div className="flex gap-1 px-3 py-1"><input type="search" aria-label="搜索项目"
         placeholder="搜索项目..." value={projectSearch}
         onChange={(event) => setProjectSearch(event.target.value)}
-        className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-primary titlebar-no-drag" /></div>,
+        className="min-w-0 flex-1 rounded-md border border-border bg-background px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-primary titlebar-no-drag" /><select aria-label="按项目颜色筛选" title="按项目颜色筛选" value={projectColorFilter} onChange={event => setProjectColorFilter(event.target.value)} className="max-w-24 rounded border bg-background text-xs"><option value="">全部颜色</option>{Array.from(new Set(displayProjectGroups.map(({workspace}) => archivePolicy.projects[workspace.id]?.color).filter((color): color is string => !!color))).map(color => <option key={color} value={color} style={{color}}>{color}</option>)}</select></div>,
     })
     const matchingProjects = displayProjectGroups.filter(({ workspace }) =>
       workspace.name.toLocaleLowerCase().includes(projectSearch.trim().toLocaleLowerCase())
+      && (!projectColorFilter || archivePolicy.projects[workspace.id]?.color === projectColorFilter)
     )
-    if (matchingProjects.length === 0 && projectSearch.trim()) rows.push({
+    if (matchingProjects.length === 0 && (projectSearch.trim() || projectColorFilter)) rows.push({
       id: 'agent-project-search-empty', estimateSize: 28,
       content: <div className="px-4 text-xs text-muted-foreground">未找到匹配项目</div>,
     })
@@ -3202,6 +3204,8 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
     draftSessionIds,
     favoritesCollapsed,
     projectSearch,
+    projectColorFilter,
+    archivePolicy,
     pinnedAgentSessionTrees,
     projectDropIndicator,
     relativeTimeNow,
@@ -5019,6 +5023,7 @@ const AgentProjectGroupItem = React.memo(function AgentProjectGroupItem({
                 {color}{archivePref.color === color ? ' ✓' : ''}
               </DropdownMenuItem>
             ))}
+            <DropdownMenuItem onSelect={() => { void change({ scope: 'project', id: group.workspace.id, color: '' }) }}>恢复默认颜色</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setArchiveCenter({ open: true, projectId: group.workspace.id })}>自定义图标与颜色</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
