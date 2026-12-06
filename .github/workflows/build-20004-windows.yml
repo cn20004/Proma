@@ -24,6 +24,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # 正式发布的版本不可重用，避免覆盖已经安装的在线更新。
+      - name: Check release version availability
+        if: github.ref == 'refs/heads/20004-edition'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const version = JSON.parse(fs.readFileSync(path.join(process.env.GITHUB_WORKSPACE, 'apps/electron/package.json'), 'utf8')).version;
+            const tag = `v${version}`;
+            const releases = await github.paginate(github.rest.repos.listReleases, { ...context.repo, per_page: 100 });
+            if (releases.some(item => item.tag_name === tag && !item.draft)) {
+              throw new Error(`版本 ${tag} 已正式发布，必须递增版本号，禁止覆盖旧版。`);
+            }
+            core.notice(`版本 ${tag} 可用于草稿构建。`);
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -95,6 +111,7 @@ jobs:
             const releases = await github.paginate(github.rest.repos.listReleases, { ...context.repo, per_page: 100 });
             const release = releases.find(item => item.tag_name === tag);
             if (!release) throw new Error(`找不到待发布版本：${tag}`);
+            if (!release.draft) throw new Error(`版本 ${tag} 已发布，禁止覆盖；请递增版本号`);
             const assets = await github.paginate(github.rest.repos.listReleaseAssets, { ...context.repo, release_id: release.id, per_page: 100 });
             const { verifyWindowsRelease } = require(path.join(root, 'apps/electron/scripts/verify-windows-release.cjs'));
             const installer = verifyWindowsRelease(version, path.join(root, 'apps/electron/out'), assets);
