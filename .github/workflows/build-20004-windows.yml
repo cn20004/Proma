@@ -43,6 +43,9 @@ jobs:
       - name: Test archive protection and recovery
         run: bun test apps/electron/src/main/lib/archive-policy.test.ts
 
+      - name: Enforce permanent 20004 product constraints
+        run: bun test apps/electron/scripts/no-retired-business-module.test.ts
+
       - name: Typecheck
         run: bun run typecheck
 
