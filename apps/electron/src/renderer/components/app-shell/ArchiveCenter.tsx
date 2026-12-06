@@ -66,6 +66,8 @@ export function ArchiveCenter(): React.ReactElement {
   }
   const project = workspaces.find(w => w.id === center.projectId)
   const pref = project ? policy.projects[project.id] ?? {} : {}
+  const [tagDraft, setTagDraft] = React.useState('')
+  React.useEffect(() => { setTagDraft((pref.tags ?? []).join('，')) }, [project?.id, pref.tags])
   const rows = [
     ...agents.filter(s => !s.isDraft).map(s => ({ ...s, kind: 'agent' as const })),
     ...chats.map(s => ({ ...s, kind: 'chat' as const, workspaceId: undefined })),
@@ -96,6 +98,7 @@ export function ArchiveCenter(): React.ReactElement {
           <label className="flex gap-1 items-center"><input disabled={busy} type="checkbox" checked={!!pref.pinned} onChange={e => void run(() => change({ scope: 'project', id: project.id, pinned: e.target.checked }))} />项目置顶</label>
           <label>图标 <select aria-label="项目图标" disabled={busy} className="bg-background border rounded" value={pref.icon || '📁'} onChange={e => void run(() => change({ scope: 'project', id: project.id, icon: e.target.value }))}>{['📁','⭐','💼','🎓','🚀','💡','🛠️','🎬','📚','🌐'].map(icon => <option key={icon}>{icon}</option>)}</select></label>
           <label className="flex gap-1 items-center">颜色 <input aria-label="项目颜色" disabled={busy} type="color" className="w-8 h-7" value={pref.color || '#3b82f6'} onChange={e => void run(() => change({ scope: 'project', id: project.id, color: e.target.value }))} /></label>
+          <div className="flex w-full flex-wrap items-center gap-2"><label htmlFor="project-tags">项目标签</label><input id="project-tags" className="min-w-0 flex-1 rounded border bg-background px-2 py-1" value={tagDraft} disabled={busy} placeholder="招生，开发，重要（逗号分隔）" onChange={e => setTagDraft(e.target.value)} /><Button disabled={busy} size="sm" variant="outline" onClick={() => void run(() => change({scope: 'project', id: project.id, tags: tagDraft.split(/[,，、\n]/).map(tag => tag.trim()).filter(Boolean)}))}>保存标签</Button></div>
           <Button disabled={busy} variant="outline" size="sm" onClick={() => void run(() => change({ scope: 'project', id: project.id, keep: true, restore: true }))}>永久保留并恢复已归档会话</Button>
         </div>}
         {!logs && <div className="flex gap-2 items-center"><Search size={16} /><input aria-label="搜索全部会话标题和项目" className="flex-1 min-w-0 border rounded bg-background px-3 py-2 text-sm" placeholder="搜索标题或项目名称，包含归档会话" value={query} onChange={e => setQuery(e.target.value)} /><select aria-label="会话状态" className="bg-background border rounded p-2 text-sm" value={filter} onChange={e => setFilter(e.target.value)}><option value="all">全部</option><option value="active">进行中</option><option value="archived">已归档</option></select></div>}
