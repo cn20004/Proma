@@ -654,6 +654,7 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
   const [projectSearch, setProjectSearch] = React.useState('')
   const [projectColorFilter, setProjectColorFilter] = React.useState('')
   const [favoritesCollapsed, setFavoritesCollapsed] = React.useState(false)
+  const [chatFavoritesCollapsed, setChatFavoritesCollapsed] = React.useState(false)
   const newProjectInputRef = React.useRef<HTMLInputElement>(null)
   const [relativeTimeNow, setRelativeTimeNow] = React.useState(() => Date.now())
   const [userProfile, setUserProfile] = useAtom(userProfileAtom)
@@ -2547,6 +2548,15 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
   // 按需挂载。不要把整个日期组作为一行，否则大量会话仍会同时留在 DOM。
   const chatActiveVirtualRows = React.useMemo<VirtualSidebarRow[]>(() => {
     const rows: VirtualSidebarRow[] = []
+    const favorites = conversations.filter(conv => !conv.archived && !draftSessionIds.has(conv.id) && archivePolicy.favorites?.[`chat:${conv.id}`]).sort((a,b) => b.updatedAt - a.updatedAt)
+    rows.push({
+      id: 'chat-favorites-heading', estimateSize: 36,
+      content: <button type="button" aria-expanded={!chatFavoritesCollapsed} onClick={() => setChatFavoritesCollapsed(v => !v)} className="flex w-full items-center gap-2 px-4 py-2 text-[15px] font-medium text-foreground/70 titlebar-no-drag"><Star size={15} className="text-amber-500" fill="currentColor" />收藏对话 ({favorites.length}){chatFavoritesCollapsed ? <ChevronRight size={14}/> : <ChevronDown size={14}/>}</button>,
+    })
+    if (!chatFavoritesCollapsed) for (const conv of favorites) rows.push({
+      id: `chat-favorite-${conv.id}`, estimateSize: 34,
+      content: <div className="px-2"><ConversationItem conversation={conv} active={conv.id === activeSessionId} streaming={streamingIds.has(conv.id)} showPinIcon={!!conv.pinned} relativeTimeNow={relativeTimeNow} onSelect={handleSelectConversation} onRequestDelete={handleRequestDelete} onRename={handleRename} onTogglePin={handleTogglePin} onToggleArchive={handleToggleArchive}/></div>,
+    })
     if (pinnedConversations.length > 0) {
       rows.push({
         id: 'chat-pinned-heading',
@@ -2634,7 +2644,7 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
       }
     }
     return rows
-  }, [activeSessionId, conversationGroups, createChat, handleRename, handleRequestDelete, handleSelectConversation, handleToggleArchive, handleTogglePin, newChatShortcutLabel, pinnedConversations, relativeTimeNow, streamingIds])
+  }, [activeSessionId, archivePolicy, chatFavoritesCollapsed, conversations, draftSessionIds, conversationGroups, createChat, handleRename, handleRequestDelete, handleSelectConversation, handleToggleArchive, handleTogglePin, newChatShortcutLabel, pinnedConversations, relativeTimeNow, streamingIds])
 
   const chatArchivedVirtualRows = React.useMemo<VirtualSidebarRow[]>(() => {
     const rows: VirtualSidebarRow[] = []
@@ -4030,6 +4040,7 @@ const ConversationItem = React.memo(function ConversationItem({
 }: ConversationItemProps): React.ReactElement {
   const { policy, change } = useArchiveActions()
   const permanentlyKept = !!policy.sessions[`chat:${conversation.id}`]
+  const starred = !!policy.favorites?.[`chat:${conversation.id}`]
 
   const sessionHoverPreviewEnabled = useAtomValue(sessionHoverPreviewEnabledAtom)
   const [editing, setEditing] = React.useState(false)
@@ -4164,6 +4175,7 @@ const ConversationItem = React.memo(function ConversationItem({
             )}
           </div>
 
+          {!editing && <button type="button" aria-label={starred ? '取消收藏' : '添加收藏'} aria-pressed={starred} title={starred ? '取消收藏' : '添加收藏'} className={cn('shrink-0 rounded p-1 hover:bg-foreground/10', starred ? 'text-amber-500' : 'text-foreground/40')} onClick={event => { event.stopPropagation(); void change({scope: 'chat', id: conversation.id, favorite: !starred}) }}><Star size={13} fill={starred ? 'currentColor' : 'none'}/></button>}
           {/* 默认显示时间，hover 时显示操作按钮 */}
           {!editing && (
             <SessionItemActions
