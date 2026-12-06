@@ -38,6 +38,12 @@ export function changeArchivePolicy(change: ArchivePolicyChange): ArchivePolicy 
   } else if (typeof change.keep === 'boolean') {
     policy.sessions[`${change.scope}:${change.id}`] = change.keep
   }
+  if (change.scope === 'chat' && typeof change.favorite === 'boolean') {
+    policy.favorites ??= {}
+    const key = `chat:${change.id}`
+    if (change.favorite) policy.favorites[key] = true
+    else delete policy.favorites[key]
+  }
   writeArchivePolicy(policy)
   return policy
 }
