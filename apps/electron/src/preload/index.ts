@@ -9,7 +9,7 @@ import type { ArchivePolicy, ArchivePolicyChange } from '@proma/shared'
 
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { IPC_CHANNELS, CHANNEL_IPC_CHANNELS, CHAT_IPC_CHANNELS, AGENT_IPC_CHANNELS, ENVIRONMENT_IPC_CHANNELS, INSTALLER_IPC_CHANNELS, PROXY_IPC_CHANNELS, GITHUB_RELEASE_IPC_CHANNELS, SYSTEM_PROMPT_IPC_CHANNELS, CHAT_TOOL_IPC_CHANNELS, FEISHU_IPC_CHANNELS, DINGTALK_IPC_CHANNELS, SLACK_IPC_CHANNELS, WECHAT_IPC_CHANNELS, AUTOMATION_IPC_CHANNELS, PLANNING_IPC_CHANNELS, VAULT_IPC_CHANNELS, AGENT_ISLAND_IPC_CHANNELS, TERMINAL_IPC_CHANNELS } from '@proma/shared'
-import { USER_PROFILE_IPC_CHANNELS, SETTINGS_IPC_CHANNELS, HANGZHOU_IPC_CHANNELS, SCRATCH_PAD_IPC_CHANNELS, APP_ICON_IPC_CHANNELS, DOCK_BADGE_IPC_CHANNELS, STORAGE_IPC_CHANNELS } from '../types'
+import { USER_PROFILE_IPC_CHANNELS, SETTINGS_IPC_CHANNELS, SCRATCH_PAD_IPC_CHANNELS, APP_ICON_IPC_CHANNELS, DOCK_BADGE_IPC_CHANNELS, STORAGE_IPC_CHANNELS } from '../types'
 import type {
   RuntimeStatus,
   GitRepoStatus,
@@ -179,25 +179,6 @@ import type {
   UserProfile,
   AppSettings,
   DataSafetyStatus,
-  HangzhouProjectDashboard,
-  HangzhouStudentInput,
-  HangzhouStudentRecord,
-  HangzhouChannelInput,
-  HangzhouChannelRecord,
-  HangzhouContentInput,
-  HangzhouContentRecord,
-  HangzhouIntelligenceInput,
-  HangzhouIntelligenceRecord,
-  HangzhouStudentPriority,
-  HangzhouDailyBrief,
-  HangzhouSchoolInput,
-  HangzhouSchoolRecord,
-  HangzhouCallReviewInput,
-  HangzhouCallReviewRecord,
-  HangzhouContractCheckInput,
-  HangzhouContractCheckRecord,
-  HangzhouCompetitorInput,
-  HangzhouCompetitorRecord,
   QuickTaskSubmitInput,
   QuickTaskOpenSessionData,
   VoiceDictationAudioChunkInput,
@@ -476,39 +457,7 @@ export interface ElectronAPI {
   /** 更新用户档案 */
   updateUserProfile: (updates: Partial<UserProfile>) => Promise<UserProfile>
 
-  // ===== 20004 杭州项目 =====
 
-  getHangzhouProjectDashboard: () => Promise<HangzhouProjectDashboard>
-  listHangzhouStudents: () => Promise<HangzhouStudentRecord[]>
-  createHangzhouStudent: (input: HangzhouStudentInput) => Promise<HangzhouStudentRecord>
-  updateHangzhouStudent: (id: string, updates: Partial<HangzhouStudentInput>) => Promise<HangzhouStudentRecord>
-  deleteHangzhouStudent: (id: string) => Promise<void>
-  listHangzhouChannels: () => Promise<HangzhouChannelRecord[]>
-  createHangzhouChannel: (input: HangzhouChannelInput) => Promise<HangzhouChannelRecord>
-  updateHangzhouChannel: (id: string, updates: Partial<HangzhouChannelInput>) => Promise<HangzhouChannelRecord>
-  deleteHangzhouChannel: (id: string) => Promise<void>
-  listHangzhouContent: () => Promise<HangzhouContentRecord[]>
-  createHangzhouContent: (input: HangzhouContentInput) => Promise<HangzhouContentRecord>
-  updateHangzhouContent: (id: string, updates: Partial<HangzhouContentInput>) => Promise<HangzhouContentRecord>
-  deleteHangzhouContent: (id: string) => Promise<void>
-  listHangzhouIntelligence: () => Promise<HangzhouIntelligenceRecord[]>
-  createHangzhouIntelligence: (input: HangzhouIntelligenceInput) => Promise<HangzhouIntelligenceRecord>
-  updateHangzhouIntelligence: (id: string, updates: Partial<HangzhouIntelligenceInput>) => Promise<HangzhouIntelligenceRecord>
-  deleteHangzhouIntelligence: (id: string) => Promise<void>
-  getHangzhouStudentPriorities: () => Promise<HangzhouStudentPriority[]>
-  getHangzhouDailyBrief: () => Promise<HangzhouDailyBrief>
-  listHangzhouSchools: () => Promise<HangzhouSchoolRecord[]>
-  createHangzhouSchool: (input: HangzhouSchoolInput) => Promise<HangzhouSchoolRecord>
-  deleteHangzhouSchool: (id: string) => Promise<void>
-  listHangzhouCallReviews: () => Promise<HangzhouCallReviewRecord[]>
-  createHangzhouCallReview: (input: HangzhouCallReviewInput) => Promise<HangzhouCallReviewRecord>
-  deleteHangzhouCallReview: (id: string) => Promise<void>
-  listHangzhouContractChecks: () => Promise<HangzhouContractCheckRecord[]>
-  createHangzhouContractCheck: (input: HangzhouContractCheckInput) => Promise<HangzhouContractCheckRecord>
-  deleteHangzhouContractCheck: (id: string) => Promise<void>
-  listHangzhouCompetitors: () => Promise<HangzhouCompetitorRecord[]>
-  createHangzhouCompetitor: (input: HangzhouCompetitorInput) => Promise<HangzhouCompetitorRecord>
-  deleteHangzhouCompetitor: (id: string) => Promise<void>
 
   // ===== 应用设置相关 =====
 
@@ -1800,38 +1749,6 @@ const electronAPI: ElectronAPI = {
     return ipcRenderer.invoke(USER_PROFILE_IPC_CHANNELS.UPDATE, updates)
   },
 
-  // 20004 杭州项目
-  getHangzhouProjectDashboard: () => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.GET_DASHBOARD),
-  listHangzhouStudents: () => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.LIST_STUDENTS),
-  createHangzhouStudent: (input: HangzhouStudentInput) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.CREATE_STUDENT, input),
-  updateHangzhouStudent: (id: string, updates: Partial<HangzhouStudentInput>) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.UPDATE_STUDENT, id, updates),
-  deleteHangzhouStudent: (id: string) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.DELETE_STUDENT, id),
-  listHangzhouChannels: () => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.LIST_CHANNELS),
-  createHangzhouChannel: (input: HangzhouChannelInput) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.CREATE_CHANNEL, input),
-  updateHangzhouChannel: (id: string, updates: Partial<HangzhouChannelInput>) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.UPDATE_CHANNEL, id, updates),
-  deleteHangzhouChannel: (id: string) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.DELETE_CHANNEL, id),
-  listHangzhouContent: () => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.LIST_CONTENT),
-  createHangzhouContent: (input: HangzhouContentInput) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.CREATE_CONTENT, input),
-  updateHangzhouContent: (id: string, updates: Partial<HangzhouContentInput>) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.UPDATE_CONTENT, id, updates),
-  deleteHangzhouContent: (id: string) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.DELETE_CONTENT, id),
-  listHangzhouIntelligence: () => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.LIST_INTELLIGENCE),
-  createHangzhouIntelligence: (input: HangzhouIntelligenceInput) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.CREATE_INTELLIGENCE, input),
-  updateHangzhouIntelligence: (id: string, updates: Partial<HangzhouIntelligenceInput>) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.UPDATE_INTELLIGENCE, id, updates),
-  deleteHangzhouIntelligence: (id: string) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.DELETE_INTELLIGENCE, id),
-  getHangzhouStudentPriorities: () => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.GET_STUDENT_PRIORITIES),
-  getHangzhouDailyBrief: () => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.GET_DAILY_BRIEF),
-  listHangzhouSchools: () => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.LIST_SCHOOLS),
-  createHangzhouSchool: (input: HangzhouSchoolInput) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.CREATE_SCHOOL, input),
-  deleteHangzhouSchool: (id: string) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.DELETE_SCHOOL, id),
-  listHangzhouCallReviews: () => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.LIST_CALL_REVIEWS),
-  createHangzhouCallReview: (input: HangzhouCallReviewInput) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.CREATE_CALL_REVIEW, input),
-  deleteHangzhouCallReview: (id: string) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.DELETE_CALL_REVIEW, id),
-  listHangzhouContractChecks: () => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.LIST_CONTRACT_CHECKS),
-  createHangzhouContractCheck: (input: HangzhouContractCheckInput) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.CREATE_CONTRACT_CHECK, input),
-  deleteHangzhouContractCheck: (id: string) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.DELETE_CONTRACT_CHECK, id),
-  listHangzhouCompetitors: () => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.LIST_COMPETITORS),
-  createHangzhouCompetitor: (input: HangzhouCompetitorInput) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.CREATE_COMPETITOR, input),
-  deleteHangzhouCompetitor: (id: string) => ipcRenderer.invoke(HANGZHOU_IPC_CHANNELS.DELETE_COMPETITOR, id),
 
   // 应用设置
   getSettings: () => {
