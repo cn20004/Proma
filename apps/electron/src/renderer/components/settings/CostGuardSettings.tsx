@@ -65,7 +65,7 @@ function NumberField(props: {
   icon: React.ReactNode
   value: number
   min: number
-  max: number
+  max?: number
   step?: number
   suffix?: string
   onChange: (value: number) => void
@@ -122,7 +122,7 @@ export function CostGuardSettings(): React.ReactElement {
   const save = async (next: CostGuardForm = form): Promise<void> => {
     const normalized: CostGuardForm = {
       ...next,
-      maxBudgetUsd: Math.max(0.01, next.maxBudgetUsd),
+      maxBudgetUsd: Number.isFinite(next.maxBudgetUsd) && next.maxBudgetUsd > 0 ? next.maxBudgetUsd : DEFAULT_FORM.maxBudgetUsd,
       maxTurns: Math.max(1, Math.round(next.maxTurns)),
       maxToolCalls: Math.max(1, Math.round(next.maxToolCalls)),
       repeatToolCallLimit: Math.max(2, Math.round(next.repeatToolCallLimit)),
@@ -190,12 +190,11 @@ export function CostGuardSettings(): React.ReactElement {
         <SettingsCard>
           <NumberField
             label="单任务最大预算"
-            description="超过预算后终止后续 prompt、工具调用和排队消息。"
+            description="可自由输入任意正数美元金额，无固定上限。保存后对下一次任务生效；关闭 CostGuard 总开关可取消本地预算限制。"
             icon={<Coins size={18} />}
             value={form.maxBudgetUsd}
             min={0.01}
-            max={100}
-            step={0.05}
+            step={0.01}
             suffix="USD"
             onChange={(value) => setForm((prev) => ({ ...prev, maxBudgetUsd: value }))}
           />
