@@ -6,6 +6,7 @@ on:
       - costguard-v1
       - 20004-edition
       - 20004-edition-v0.19.53
+      - codex/sidebar-fold-20004.9
   workflow_dispatch:
 
 permissions:
