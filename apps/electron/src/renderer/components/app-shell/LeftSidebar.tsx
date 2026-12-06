@@ -651,6 +651,8 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
   /** 新建项目输入状态 */
   const [creatingProject, setCreatingProject] = React.useState(false)
   const [newProjectName, setNewProjectName] = React.useState('')
+  const [projectSearch, setProjectSearch] = React.useState('')
+  const [favoritesCollapsed, setFavoritesCollapsed] = React.useState(false)
   const newProjectInputRef = React.useRef<HTMLInputElement>(null)
   const [relativeTimeNow, setRelativeTimeNow] = React.useState(() => Date.now())
   const [userProfile, setUserProfile] = useAtom(userProfileAtom)
@@ -2891,6 +2893,48 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
       }
     }
 
+    const favorites = sortAgentSessionsByUpdatedAtDesc(agentSessions.filter((session) =>
+      session.starred && !session.archived && !session.isDraft && !draftSessionIds.has(session.id)
+    ))
+    rows.push({
+      id: 'agent-favorites-heading',
+      estimateSize: 36,
+      content: (
+        <button type="button" aria-expanded={!favoritesCollapsed}
+          onClick={() => setFavoritesCollapsed((value) => !value)}
+          className="flex w-full items-center gap-2 px-4 py-2 text-[15px] font-medium text-foreground/70 titlebar-no-drag">
+          <Star size={15} className="text-amber-500" fill="currentColor" />
+          <span>收藏对话 ({favorites.length})</span>
+          {favoritesCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+        </button>
+      ),
+    })
+    if (!favoritesCollapsed) {
+      if (favorites.length === 0) rows.push({
+        id: 'agent-favorites-empty', estimateSize: 28,
+        content: <div className="px-4 text-xs text-muted-foreground">点击对话星标即可收藏</div>,
+      })
+      for (const session of favorites) {
+        rows.push({
+          id: `agent-favorite-${session.id}`,
+          estimateSize: 34,
+          content: (
+            <div className="ml-4">
+              <AgentSessionItem session={session} active={session.id === activeSessionId}
+                indicatorStatus={getSessionTreeStatus({ session, childSessions: [] }, agentIndicatorMap)}
+                showPinIcon={!!session.pinned} disableMiniMap={!sessionHoverPreviewEnabled}
+                workspaceName={session.workspaceId ? workspaceNameMap.get(session.workspaceId) : undefined}
+                relativeTimeNow={relativeTimeNow} onSelect={handleSelectAgentSession}
+                onRequestDelete={handleRequestDelete} onRequestMove={handleRequestMove}
+                onRename={handleAgentRename} onTogglePin={handleTogglePinAgent}
+                onToggleStar={handleToggleStarAgent} onToggleArchive={handleToggleArchiveAgent}
+              />
+            </div>
+          ),
+        })
+      }
+    }
+
     if (pinnedAgentSessionTrees.length > 0) {
       rows.push({
         id: 'agent-pinned-heading',
@@ -2987,7 +3031,22 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
       })
     }
 
-    for (const group of displayProjectGroups) {
+    rows.push({
+      id: 'agent-project-search',
+      estimateSize: 36,
+      content: <div className="px-3 py-1"><input type="search" aria-label="搜索项目"
+        placeholder="搜索项目..." value={projectSearch}
+        onChange={(event) => setProjectSearch(event.target.value)}
+        className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-primary titlebar-no-drag" /></div>,
+    })
+    const matchingProjects = displayProjectGroups.filter(({ workspace }) =>
+      workspace.name.toLocaleLowerCase().includes(projectSearch.trim().toLocaleLowerCase())
+    )
+    if (matchingProjects.length === 0 && projectSearch.trim()) rows.push({
+      id: 'agent-project-search-empty', estimateSize: 28,
+      content: <div className="px-4 text-xs text-muted-foreground">未找到匹配项目</div>,
+    })
+    for (const group of matchingProjects) {
       const isAuto = group.workspace.id === AUTOMATION_GROUP_ID
       const collapsed = collapsedWorkspaceIds.has(group.workspace.id)
       const extraCount = expandedExtraCountMap.get(group.workspace.id) ?? 0
@@ -3139,6 +3198,10 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
     handleToggleStarAgent,
     handleWorkspaceRename,
     newProjectName,
+    agentSessions,
+    draftSessionIds,
+    favoritesCollapsed,
+    projectSearch,
     pinnedAgentSessionTrees,
     projectDropIndicator,
     relativeTimeNow,
@@ -4946,8 +5009,17 @@ const AgentProjectGroupItem = React.memo(function AgentProjectGroupItem({
               {archivePref.pinned ? '取消项目置顶' : '置顶项目'}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setArchiveCenter({ open: true, projectId: group.workspace.id })}>
-              全部会话 / 恢复归档 / 图标颜色
+              全部会话 / 恢复归档
             </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <div className="px-2 py-1 text-xs text-muted-foreground">项目颜色</div>
+            {['#ef4444', '#f97316', '#ca8a04', '#16a34a', '#0891b2', '#2563eb', '#9333ea', '#db2777'].map((color) => (
+              <DropdownMenuItem key={color} onSelect={() => { void change({ scope: 'project', id: group.workspace.id, color }) }}>
+                <span className="mr-2 inline-block size-3 rounded-full" style={{ backgroundColor: color }} />
+                {color}{archivePref.color === color ? ' ✓' : ''}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuItem onSelect={() => setArchiveCenter({ open: true, projectId: group.workspace.id })}>自定义图标与颜色</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               className="text-xs py-1 [&>svg]:size-3.5"
