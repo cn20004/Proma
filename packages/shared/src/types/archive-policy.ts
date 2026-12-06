@@ -20,6 +20,7 @@ export interface ArchiveBatch {
 export interface ArchivePolicy {
   projects: Record<string, ProjectArchivePreference>
   sessions: Record<string, boolean>
+  favorites?: Record<string, boolean>
   batches: ArchiveBatch[]
 }
 export interface ArchivePolicyChange {
@@ -30,6 +31,7 @@ export interface ArchivePolicyChange {
   icon?: string
   color?: string
   restore?: boolean
+  favorite?: boolean
 }
 export const ARCHIVE_POLICY_CHANNELS = {
   CHANGED: 'archive-policy:changed',
