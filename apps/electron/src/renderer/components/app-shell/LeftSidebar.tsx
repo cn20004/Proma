@@ -653,6 +653,7 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
   const [newProjectName, setNewProjectName] = React.useState('')
   const [projectSearch, setProjectSearch] = React.useState('')
   const [projectColorFilter, setProjectColorFilter] = React.useState('')
+  const [projectTagFilter, setProjectTagFilter] = React.useState('')
   const [favoritesCollapsed, setFavoritesCollapsed] = React.useState(false)
   const [chatFavoritesCollapsed, setChatFavoritesCollapsed] = React.useState(false)
   const newProjectInputRef = React.useRef<HTMLInputElement>(null)
@@ -3050,11 +3051,14 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
         onChange={(event) => setProjectSearch(event.target.value)}
         className="min-w-0 flex-1 rounded-md border border-border bg-background px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-primary titlebar-no-drag" /><select aria-label="按项目颜色筛选" title="按项目颜色筛选" value={projectColorFilter} onChange={event => setProjectColorFilter(event.target.value)} className="max-w-24 rounded border bg-background text-xs"><option value="">全部颜色</option>{Array.from(new Set(displayProjectGroups.map(({workspace}) => archivePolicy.projects[workspace.id]?.color).filter((color): color is string => !!color))).map(color => <option key={color} value={color} style={{color}}>{color}</option>)}</select></div>,
     })
+    const projectTags = Array.from(new Set(displayProjectGroups.flatMap(({workspace}) => archivePolicy.projects[workspace.id]?.tags ?? []))).sort((a,b) => a.localeCompare(b))
+    rows.push({ id: 'agent-project-tag-filter', estimateSize: 36, content: <div className="flex items-center gap-2 px-3 py-1"><select aria-label="按项目标签筛选" value={projectTagFilter} onChange={event => setProjectTagFilter(event.target.value)} className="min-w-0 flex-1 rounded border bg-background px-2 py-1 text-xs"><option value="">全部标签</option>{projectTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}</select><button type="button" className="text-xs text-muted-foreground" onClick={() => {setProjectSearch('');setProjectColorFilter('');setProjectTagFilter('')}}>清除筛选</button></div> })
     const matchingProjects = displayProjectGroups.filter(({ workspace }) =>
       workspace.name.toLocaleLowerCase().includes(projectSearch.trim().toLocaleLowerCase())
       && (!projectColorFilter || archivePolicy.projects[workspace.id]?.color === projectColorFilter)
+      && (!projectTagFilter || archivePolicy.projects[workspace.id]?.tags?.includes(projectTagFilter))
     )
-    if (matchingProjects.length === 0 && (projectSearch.trim() || projectColorFilter)) rows.push({
+    if (matchingProjects.length === 0 && (projectSearch.trim() || projectColorFilter || projectTagFilter)) rows.push({
       id: 'agent-project-search-empty', estimateSize: 28,
       content: <div className="px-4 text-xs text-muted-foreground">未找到匹配项目</div>,
     })
@@ -3215,6 +3219,7 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
     favoritesCollapsed,
     projectSearch,
     projectColorFilter,
+    projectTagFilter,
     archivePolicy,
     pinnedAgentSessionTrees,
     projectDropIndicator,
@@ -4957,6 +4962,7 @@ const AgentProjectGroupItem = React.memo(function AgentProjectGroupItem({
             <span className="flex min-w-0 items-center gap-1.5">
               <span className="min-w-0 truncate text-[13px] font-medium leading-[18px]">
                 <span style={{ color: archivePref.color }}>{archivePref.icon || '📁'} {group.workspace.name}</span>
+                {(archivePref.tags ?? []).map(tag => <span key={tag} className="ml-1 rounded bg-muted px-1 text-[10px] text-muted-foreground" title={tag}>{tag}</span>)}
                 {archivePref.pinned && <span title="置顶项目"> 📌</span>}
                 {archivePref.keep && <span className="ml-1 text-[10px] text-primary">永久保留</span>}
               </span>
@@ -5036,7 +5042,7 @@ const AgentProjectGroupItem = React.memo(function AgentProjectGroupItem({
               </DropdownMenuItem>
             ))}
             <DropdownMenuItem onSelect={() => { void change({ scope: 'project', id: group.workspace.id, color: '' }) }}>恢复默认颜色</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setArchiveCenter({ open: true, projectId: group.workspace.id })}>自定义图标与颜色</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setArchiveCenter({ open: true, projectId: group.workspace.id })}>自定义图标、颜色与标签</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               className="text-xs py-1 [&>svg]:size-3.5"
