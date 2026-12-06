@@ -1486,7 +1486,7 @@ export class AgentOrchestrator {
         : (appSettings.agentMaxTurns && appSettings.agentMaxTurns > 0 ? appSettings.agentMaxTurns : undefined)
       const maxBudgetUsd = costGuardEnabled
         ? (appSettings.agentMaxBudgetUsd && appSettings.agentMaxBudgetUsd > 0 ? appSettings.agentMaxBudgetUsd : 0.5)
-        : (appSettings.agentMaxBudgetUsd && appSettings.agentMaxBudgetUsd > 0 ? appSettings.agentMaxBudgetUsd : undefined)
+        : undefined
       const maxToolCalls = costGuardEnabled
         ? (appSettings.agentMaxToolCalls && appSettings.agentMaxToolCalls > 0 ? appSettings.agentMaxToolCalls : 100)
         : undefined
