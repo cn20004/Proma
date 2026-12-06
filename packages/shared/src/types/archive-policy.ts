@@ -4,6 +4,7 @@ export interface ProjectArchivePreference {
   pinned?: boolean
   icon?: string
   color?: string
+  tags?: string[]
 }
 export interface ArchiveLogEntry {
   kind: 'agent' | 'chat'
@@ -30,6 +31,7 @@ export interface ArchivePolicyChange {
   pinned?: boolean
   icon?: string
   color?: string
+  tags?: string[]
   restore?: boolean
   favorite?: boolean
 }
