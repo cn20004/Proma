@@ -163,8 +163,8 @@ export class AgentPermissionService {
   }
 
   /**
-   * 为破坏性操作创建不可白名单化的单次确认请求。
-   * 即使会话处于 bypassPermissions，调用方也可用此入口保留最后的用户确认边界。
+   * 为敏感操作创建确认请求。默认只批准一次；允许会话授权的操作可显示“本次会话总是允许”。
+   * 即使会话处于 bypassPermissions，调用方也可用此入口保留首次确认边界。
    */
   requestSingleApproval(
     sessionId: string,
@@ -172,11 +172,16 @@ export class AgentPermissionService {
     input: Record<string, unknown>,
     options: CanUseToolOptions,
     sendToRenderer: (request: PermissionRequest) => void,
+    allowAlways = false,
   ): Promise<PermissionResult> {
+    if (allowAlways && this.isWhitelisted(sessionId, toolName, input)) {
+      return Promise.resolve({ behavior: 'allow' as const, updatedInput: input })
+    }
+
     const request: PermissionRequest = {
       ...this.buildPermissionRequest(sessionId, toolName, input, options),
       dangerLevel: 'dangerous',
-      allowAlways: false,
+      allowAlways,
     }
     sendToRenderer(request)
     return new Promise<PermissionResult>((resolve) => {
