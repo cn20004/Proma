@@ -96,7 +96,7 @@ import {
   sessionViewStateMapAtom,
 } from '@/atoms/tab-atoms'
 import { userProfileAtom } from '@/atoms/user-profile'
-import { sidebarViewModeAtom } from '@/atoms/sidebar-atoms'
+import { sidebarToolsCollapsedAtom, sidebarViewModeAtom } from '@/atoms/sidebar-atoms'
 import { searchDialogOpenAtom } from '@/atoms/search-atoms'
 import { hasUpdateAtom, updateStatusAtom, type UpdateStatus } from '@/atoms/updater'
 import { draftSessionIdsAtom } from '@/atoms/draft-session-atoms'
@@ -717,6 +717,7 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
   // 会话高亮按"激活 Tab 所属会话"判定：预览 Tab 激活时其 owner 会话仍保持高亮
   const activeSessionId = useAtomValue(activeSessionIdAtom)
   const [sidebarCollapsed, setSidebarCollapsed] = useAtom(sidebarCollapsedAtom)
+  const [sidebarToolsCollapsed, setSidebarToolsCollapsed] = useAtom(sidebarToolsCollapsedAtom)
   const { createChat, createAgent } = useCreateSession()
   const openSession = useOpenSession()
   const syncActiveTabSideEffects = useSyncActiveTabSideEffects()
@@ -3591,8 +3592,22 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
         </Tooltip>
       </div>
 
-      {/* 项目级组件：每一行直接打开对应的右侧工作区 Tab。 */}
-      <div className="space-y-0.5 px-3 pb-0.5 pt-2">
+      {/* 工作区工具可独立折叠，状态在重启后保留。 */}
+      <div className="px-3 pb-0.5 pt-2">
+        <button
+          type="button"
+          aria-expanded={!sidebarToolsCollapsed}
+          aria-controls="sidebar-workspace-tools"
+          onClick={() => setSidebarToolsCollapsed((collapsed) => !collapsed)}
+          className="flex h-8 w-full items-center justify-between rounded-md px-2 text-[12px] font-medium text-foreground/50 transition-colors hover:bg-foreground/[0.045] hover:text-foreground/75 titlebar-no-drag"
+        >
+          <span>工作区工具</span>
+          {sidebarToolsCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+        </button>
+      </div>
+      <div id="sidebar-workspace-tools" hidden={sidebarToolsCollapsed}>
+        {/* 项目级组件：每一行直接打开对应的右侧工作区 Tab。 */}
+        <div className="space-y-0.5 px-3 pb-0.5">
         {productivityTools.todosEnabled && (
           <WorkspaceComponentSidebarEntry
             label="Todo"
@@ -3653,6 +3668,8 @@ export function LeftSidebar({ width, noTransition }: LeftSidebarProps): React.Re
             badge={(capabilities?.skills.filter((skill) => skill.hasUpdate).length ?? 0) > 0 ? <span className="size-2.5 rounded-full bg-blue-500" /> : undefined}
           />
         )}
+      </div>
+
       </div>
 
       <ArchiveCenter />
