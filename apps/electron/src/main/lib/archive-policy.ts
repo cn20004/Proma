@@ -34,6 +34,7 @@ export function changeArchivePolicy(change: ArchivePolicyChange): ArchivePolicy 
     if (typeof change.pinned === 'boolean') pref.pinned = change.pinned
     if (typeof change.icon === 'string') pref.icon = change.icon.slice(0, 16)
     if (typeof change.color === 'string' && /^(#[0-9a-f]{6})?$/i.test(change.color)) pref.color = change.color
+    if (Array.isArray(change.tags)) pref.tags = Array.from(new Set(change.tags.filter((tag): tag is string => typeof tag === 'string').map(tag => tag.trim().slice(0, 50)).filter(Boolean))).slice(0, 100)
     policy.projects[change.id] = pref
   } else if (typeof change.keep === 'boolean') {
     policy.sessions[`${change.scope}:${change.id}`] = change.keep
